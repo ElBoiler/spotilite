@@ -69,6 +69,21 @@ let currentTrackUri = null;  // spotify:track:… of the song now playing
 
 const PLAYLISTS_KEY = 'saved_playlists';
 
+// Built-in default list, shown whenever nothing is saved yet. These are a seed,
+// not a lock: once logged in the user can edit or remove any of them from the
+// Edit view. Saving a custom list replaces them; clearing the list brings them
+// back on the next load.
+const DEFAULT_PLAYLISTS = [
+  { name: 'placebo_radio', uri: 'spotify:playlist:37i9dQZF1E4zqejKbuGPWU' },
+  { name: 'mix6',          uri: 'spotify:playlist:37i9dQZF1E36gaMxorV4cD' },
+  { name: 'mix5',          uri: 'spotify:playlist:37i9dQZF1E35TKaU0OpfVk' },
+  { name: 'mix4',          uri: 'spotify:playlist:37i9dQZF1E36Inuet4uKj3' },
+  { name: 'mix3',          uri: 'spotify:playlist:37i9dQZF1E359qMBoqos1I' },
+  { name: 'mix2',          uri: 'spotify:playlist:37i9dQZF1E36skodKAAAMe' },
+  { name: 'mix1',          uri: 'spotify:playlist:37i9dQZF1E35a5ms7QJl1Z' },
+  { name: 'tvorr',         uri: 'spotify:playlist:37i9dQZF1E4FeswcduSyXY' },
+];
+
 /** @returns {Array<{uri: string, name: string}>} */
 function loadSavedPlaylists() {
   try {
@@ -77,8 +92,10 @@ function loadSavedPlaylists() {
     if (raw.length && typeof raw[0] === 'string') {
       return raw.map((uri, i) => ({ uri, name: `Playlist ${i + 1}` }));
     }
-    return raw;
-  } catch { return []; }
+    if (raw.length) return raw;
+  } catch { /* fall through to defaults */ }
+  // Nothing saved — seed the built-in defaults (copies, so the constant is never mutated).
+  return DEFAULT_PLAYLISTS.map(p => ({ ...p }));
 }
 
 /** @param {Array<{uri: string, name: string}>} items */
