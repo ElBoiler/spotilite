@@ -104,6 +104,27 @@ export function setShareEnabled(enabled) {
   document.getElementById('btn-share').disabled = !enabled;
 }
 
+// ─── Volume ───────────────────────────────────────────────────────────────────
+
+/**
+ * Set the volume slider position.
+ * @param {number} percent  - 0..100
+ */
+export function setVolumeSlider(percent) {
+  const el = document.getElementById('volume-slider');
+  if (el) el.value = percent;
+}
+
+/**
+ * Bind the volume slider's input event.
+ * @param {Function} onChange - (percent: number) => void  where percent is 0..100
+ */
+export function bindVolume(onChange) {
+  const el = document.getElementById('volume-slider');
+  if (!el) return;
+  el.addEventListener('input', () => onChange(parseInt(el.value, 10)));
+}
+
 // ─── Controls state ───────────────────────────────────────────────────────────
 
 /**
