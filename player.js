@@ -13,13 +13,13 @@ const SDK_URL = 'https://sdk.scdn.co/spotify-player.js';
  * @param {Function} onError    - (type: string, message: string) => void
  * @returns {Promise<Spotify.Player>}
  */
-export function initPlayer(getToken, onReady, onNotReady, onState, onError) {
+export function initPlayer(getToken, onReady, onNotReady, onState, onError, initialVolume = 0.8) {
   return new Promise((resolve, reject) => {
     function createPlayer() {
       const player = new window.Spotify.Player({
         name:          'Spotilite',
         getOAuthToken: cb => cb(getToken()), // always reads fresh token from storage
-        volume:        0.8,
+        volume:        initialVolume,
       });
 
       player.addListener('ready',                ({ device_id }) => onReady(device_id));

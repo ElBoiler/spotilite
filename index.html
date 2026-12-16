@@ -58,6 +58,12 @@
         <button id="btn-playpause" disabled title="Play/Pause (Space)" aria-label="Play">▶</button>
         <button id="btn-next"      disabled title="Next (→)"          aria-label="Next">⏭</button>
       </div>
+
+      <div id="volume">
+        <span id="volume-icon" aria-hidden="true">🔊</span>
+        <input id="volume-slider" type="range" min="0" max="100" value="80"
+               aria-label="Volume (this tab only)" title="Volume (this tab only)">
+      </div>
     </section>
     <div id="error-msg" hidden></div>
   </div>

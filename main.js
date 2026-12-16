@@ -37,6 +37,8 @@ import {
   setStatus,
   setPlaylistsDisabled,
   bindKeyboard,
+  setVolumeSlider,
+  bindVolume,
   getSetupInput,
   setSetupInput,
   getClientIdInput,
@@ -150,6 +152,32 @@ function playlistsToText(items) {
       return `${p.name} | ${url}`;
     })
     .join('\n');
+}
+
+// ─── Volume (localStorage, per-tab SDK device) ───────────────────────────────
+
+const VOLUME_KEY = 'volume';
+
+/** @returns {number} 0..1 */
+function loadVolume() {
+  const raw = parseFloat(localStorage.getItem(VOLUME_KEY));
+  return Number.isFinite(raw) && raw >= 0 && raw <= 1 ? raw : 0.8;
+}
+
+function saveVolume(v) {
+  localStorage.setItem(VOLUME_KEY, String(v));
+}
+
+let volume = loadVolume();
+
+/**
+ * Set this tab's playback volume. SDK-local only — does not touch the Spotify
+ * account's other devices. @param {number} percent 0..100
+ */
+function handleVolumeChange(percent) {
+  volume = Math.min(100, Math.max(0, percent)) / 100;
+  saveVolume(volume);
+  _player?.setVolume(volume).catch(() => {}); // ignore if SDK not ready yet
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -289,6 +317,7 @@ async function handleShare() {
 function onReady(id) {
   deviceId = id;
   _reconnecting = false;
+  _player?.setVolume(volume).catch(() => {});
   setControlsEnabled(true);
   setPlaylistsDisabled(false);
   setStatus('');
@@ -304,7 +333,7 @@ function onNotReady(_id) {
   _player?.disconnect();
   setTimeout(async () => {
     try {
-      _player = await initPlayer(getAccessToken, onReady, onNotReady, onState, onSdkError);
+      _player = await initPlayer(getAccessToken, onReady, onNotReady, onState, onSdkError, volume);
     } catch (err) {
       showError(`SDK reconnect failed: ${err.message}`);
       _reconnecting = false;
@@ -386,7 +415,7 @@ async function showPlayer() {
   // One-time SDK init and event wiring
   if (!_player) {
     try {
-      _player = await initPlayer(getAccessToken, onReady, onNotReady, onState, onSdkError);
+      _player = await initPlayer(getAccessToken, onReady, onNotReady, onState, onSdkError, volume);
     } catch (err) {
       showError(`Failed to load Spotify SDK: ${err.message}`);
     }
@@ -402,6 +431,8 @@ async function showPlayer() {
     document.getElementById('btn-playpause').addEventListener('click', handleTogglePlay);
     document.getElementById('btn-next').addEventListener('click', handleNext);
     document.getElementById('btn-share').addEventListener('click', handleShare);
+    setVolumeSlider(Math.round(volume * 100));
+    bindVolume(handleVolumeChange);
 
     bindKeyboard({
       togglePlay:    handleTogglePlay,
